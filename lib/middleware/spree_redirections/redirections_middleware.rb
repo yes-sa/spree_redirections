@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class RedirectionsMiddleware
+  class RedirectionServiceError < StandardError; end
   def initialize(app)
     @app = app
   end

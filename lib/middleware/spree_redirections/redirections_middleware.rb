@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class RedirectionsMiddleware
+  class RedirectionMiddlewareError < StandardError; end
   def initialize(app)
     @app = app
   end
@@ -28,7 +29,7 @@ class RedirectionsMiddleware
   end
 
   def capture_message(err, env)
-    Sentry.capture_exception(RedirectionServiceError.new(err&.full_message),
+    Sentry.capture_exception(RedirectionsMiddleware::RedirectionMiddlewareError.new(err&.full_message),
                              level: 'error',
                              tags: { component: 'middleware', category: 'redirections' },
                              extra: { url: env['QUERY_STRING'], server_name: env['SERVER_NAME'] })

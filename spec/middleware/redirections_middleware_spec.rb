@@ -29,7 +29,7 @@ RSpec.describe RedirectionsMiddleware do
   let(:service_result) { nil }
 
   before do
-    stub_const('RedirectionServiceError', Class.new(StandardError))
+    stub_const('RedirectionsMiddleware::RedirectionMiddlewareError', Class.new(StandardError))
     stub_const('Sentry', Class.new)
     allow(Sentry).to receive(:capture_exception)
     allow(SpreeRedirections::RedirectionService).to receive(:new)
@@ -102,7 +102,7 @@ RSpec.describe RedirectionsMiddleware do
           expect { middleware.call(env) }.to raise_error(StandardError, /service call failed/)
 
           expect(Sentry).to have_received(:capture_exception).with(
-            instance_of(RedirectionServiceError),
+            instance_of(RedirectionsMiddleware::RedirectionMiddlewareError),
             hash_including(
               level: 'error',
               tags: { component: 'middleware', category: 'redirections' }
@@ -136,7 +136,7 @@ RSpec.describe RedirectionsMiddleware do
           expect { middleware.call(env) }.to raise_error(StandardError, /routing failed/)
 
           expect(Sentry).to have_received(:capture_exception).with(
-            instance_of(RedirectionServiceError),
+            instance_of(RedirectionsMiddleware::RedirectionMiddlewareError),
             hash_including(
               level: 'error',
               tags: { component: 'middleware', category: 'redirections' }
@@ -158,7 +158,7 @@ RSpec.describe RedirectionsMiddleware do
         expect { middleware.call(env) }.to raise_error(StandardError, /service init failed/)
 
         expect(Sentry).to have_received(:capture_exception).with(
-          instance_of(RedirectionServiceError),
+          instance_of(RedirectionsMiddleware::RedirectionMiddlewareError),
           hash_including(
             level: 'error',
             tags: { component: 'middleware', category: 'redirections' }
@@ -172,11 +172,11 @@ RSpec.describe RedirectionsMiddleware do
     let(:exception) { StandardError.new('boom') }
     let(:env) { { 'SERVER_NAME' => 'verona.pl', 'QUERY_STRING' => 'example.com?arg=value' } }
 
-    it 'sends exception to Sentry wrapped in RedirectionServiceError' do
+    it 'sends exception to Sentry wrapped in RedirectionsMiddleware::RedirectionMiddlewareError' do
       middleware.capture_message(exception, env)
 
       expect(Sentry).to have_received(:capture_exception).with(
-        instance_of(RedirectionServiceError),
+        instance_of(RedirectionsMiddleware::RedirectionMiddlewareError),
         hash_including(
           level: 'error',
           tags: { component: 'middleware', category: 'redirections' },

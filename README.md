@@ -18,31 +18,26 @@ This is a Redirections extension for [Spree Commerce](https://spreecommerce.org)
 
 3. Restart your server
 
-  If your server was running, restart it so that it can find the assets properly.
+Spree 6 has no Rails storefront or admin: the shop (Next.js) resolves old URLs through
+`GET /api/v3/store/redirections/resolve`, and staff manage rules through the Admin API
+(`/api/v3/admin/redirections`, permission `read_/write_redirections`). The Rack
+`RedirectionsMiddleware` is optional (only if the backend is served on the storefront host).
+See `docs/SPREE6.md` and `docs/SPREE6-HOST.md`.
 
-4. Add to your application.rb:
-on top:
-```ruby
-require 'middleware/spree_redirections/redirections_middleware'
-```
-and in config:
-```ruby
-config.middleware.insert_after 0, RedirectionsMiddleware
-```
 ## Developing
 
 1. Create a dummy app
 
     ```bash
     bundle update
-    bundle exec rake test_app
+    DB=postgres bundle exec rake test_app   # then point spec/dummy/config/database.yml at your test DB
     ```
 
 2. Add your new code
 3. Run tests
 Remember to generate dummy app first
 ```shell
-   bundle exec rake test_app
+   DB=postgres bundle exec rake test_app   # then point spec/dummy/config/database.yml at your test DB
 ```
 then
 

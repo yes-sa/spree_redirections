@@ -15,7 +15,7 @@ RSpec.describe SpreeRedirections::Redirection, type: :model do
 
   let(:redirection) { create(:redirection, **valid_attributes) }
   let(:store) { create(:store, default: true) }
-  let(:custom_domain) { create(:custom_domain, store: store, url: store.url) }
+  let(:custom_domain) { SpreeRedirections::Config.extra_hosts = [store.url] }
 
   before do
     custom_domain
@@ -28,8 +28,8 @@ RSpec.describe SpreeRedirections::Redirection, type: :model do
   end
 
   describe '#to_param' do
-    it 'stays the plain numeric id, since routes/controller look up by numeric id' do
-      expect(redirection.to_param).to eq(redirection.id.to_s)
+    it 'is the prefixed id, which is how the Admin API addresses members' do
+      expect(redirection.to_param).to eq(redirection.prefixed_id)
     end
   end
 
@@ -384,13 +384,22 @@ RSpec.describe SpreeRedirections::Redirection, type: :model do
       end
     end
 
+    context 'when the row predates the current host list (legacy store_url)' do
+      before { persisted_redirection.update_columns(store_url: 'gone.example.org') } # rubocop:disable Rails/SkipsModelValidations
+
+      it 'can still be archived' do
+        expect(persisted_redirection.destroy(current_user: user_full_name)).to be(true)
+        expect(persisted_redirection.reload.deleted_by).to eq(user_full_name)
+      end
+    end
+
     context 'when soft delete is not successful' do
       before do
-        allow(persisted_redirection).to receive(:update).and_return(false)
+        allow(persisted_redirection).to receive(:update_columns).and_return(false)
       end
 
       it 'does not set deleted_at when the update fails' do
-        persisted_redirection.destroy(current_user: user_full_name)
+        expect(persisted_redirection.destroy(current_user: user_full_name)).to be(false)
         persisted_redirection.reload
 
         expect(persisted_redirection.deleted_at).to be_nil
@@ -402,7 +411,7 @@ RSpec.describe SpreeRedirections::Redirection, type: :model do
     it 'returns the allowed ransack attributes' do
       expect(described_class.ransackable_attributes).to match_array(
         %w[
-          id old_url new_url http_status external_redirection
+          id store_url old_url new_url http_status external_redirection
           created_at created_by updated_at deleted_at deleted_by
         ]
       )

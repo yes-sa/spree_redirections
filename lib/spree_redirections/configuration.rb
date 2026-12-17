@@ -2,13 +2,10 @@
 
 module SpreeRedirections
   class Configuration < Spree::Preferences::Configuration
-    # Some example preferences are shown below, for more information visit:
-    # https://docs.spreecommerce.org/developer/contributing/creating-an-extension
-
-    # preference :enabled, :boolean, default: true
-    # preference :dark_chocolate, :boolean, default: true
-    # preference :color, :string, default: 'Red'
-    # preference :favorite_number, :integer
-    # preference :supported_locales, :array, default: [:en]
+    # Extra hostnames (besides the store's own url / storefront_url) that a redirection's
+    # `store_url` may name, e.g. a legacy or alias domain served by the Next.js storefront.
+    # Replaces the Spree::CustomDomain lookup that existed before multi-domain support was
+    # dropped (Spree 6, single store).
+    preference :extra_hosts, :array, default: []
   end
 end

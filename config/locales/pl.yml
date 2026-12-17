@@ -28,6 +28,7 @@ pl:
         destroy_failed: Nie udało się usunąć
         invalid_http_status: Niepoprawny status przekierowania
         invalid_url: Musi zaczynać się z 'https://www.'
+        not_found: Nie znaleziono przekierowania
         redirection_to_admin: Przekierowanie nie może kierować na/z admina
         relative_new_url: Ścieżka docelowa może być tylko relacyjna (np. /produkty/pierscionki),
           chyba że przekierowanie jest zewnętrzne

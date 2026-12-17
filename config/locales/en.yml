@@ -28,6 +28,7 @@ en:
         destroy_failed: Deletion did not succeed
         invalid_http_status: Incorrect redirection HTTP status
         invalid_url: Must start with 'https://www.'
+        not_found: Redirection not found
         redirection_to_admin: Redirection must not target admin site
         relative_new_url: Must be a relative path only (e.g. /products/rings) unless
           the redirection is external

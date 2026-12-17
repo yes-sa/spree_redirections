@@ -38,18 +38,6 @@ module Spree
         end
       end
 
-      # Where the "import finished" button should send the user. spree_admin's loader
-      # partial and wizard layout hardcode the dashboard; our overrides (app/view_overrides)
-      # prefer these when the import type defines them, and fall back to the dashboard
-      # when it doesn't -- so products/customers imports keep Spree's stock behaviour.
-      def admin_results_path
-        Spree::Core::Engine.routes.url_helpers.admin_redirections_path
-      end
-
-      def admin_results_label
-        I18n.t('spree.redirection.import.back_to_redirections')
-      end
-
       private
 
       def detect_delimiter(declared)

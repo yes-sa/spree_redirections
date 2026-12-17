@@ -21,25 +21,21 @@ require_relative 'dummy/config/environment'
 abort('The Rails environment is running in production mode!') if Rails.env.production?
 require 'rspec/rails'
 # Add additional requires below this line. Rails is not loaded until this point!
-require 'spree/testing_support/authorization_helpers'
 require 'spree/testing_support/preferences'
-require 'spree/testing_support/controller_requests'
+require 'spree/testing_support/store'
+require 'spree/testing_support/imports'
+require 'spree/testing_support/lifecycle_events'
+require 'spree/testing_support/jobs'
 require 'spree/testing_support/url_helpers'
-require 'spree/testing_support/order_walkthrough'
-require 'spree/testing_support/rspec_retry_config'
-require 'spree/testing_support/image_helpers'
 
 require 'spree/api/testing_support/factories'
+require 'spree/api/testing_support/v3/base'
 require "#{Gem.loaded_specs['spree_core'].full_gem_path}/lib/spree/testing_support/factories.rb"
 
-require 'spree/core/controller_helpers/strong_parameters'
 require 'database_cleaner'
 require 'webmock/rspec'
 WebMock.disable_net_connect!(allow_localhost: true)
 
-if defined?(Webdrivers)
-  Webdrivers.cache_time = 86_400_000 # basically never update during CI/specs
-end
 # Requires supporting ruby files with custom matchers and macros, etc, in
 # spec/support/ and its subdirectories. Files matching `spec/**/*_spec.rb` are
 # run as spec files by default. This means that files in spec/support that end
@@ -71,16 +67,15 @@ RSpec.configure do |config|
 
   config.before { DatabaseCleaner.start }
 
-  config.after { DatabaseCleaner.clean }
+  config.after do
+    DatabaseCleaner.clean
+    SpreeRedirections::Config.extra_hosts = []
+  end
 
   config.include FactoryBot::Syntax::Methods
   config.include Spree::TestingSupport::Preferences
   config.include Spree::TestingSupport::UrlHelpers
-  config.include Spree::TestingSupport::ControllerRequests, type: :controller
-  config.include Spree::TestingSupport::ImageHelpers
   config.include ActiveSupport::Testing::TimeHelpers
-
-  config.include Spree::Core::ControllerHelpers::StrongParameters, type: :controller
 
   # You can uncomment this line to turn off ActiveRecord support entirely.
   # config.use_active_record = false

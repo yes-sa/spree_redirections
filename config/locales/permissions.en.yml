@@ -1,0 +1,7 @@
+---
+en:
+  spree:
+    permissions_catalog:
+      resources:
+        redirections:
+          label: Redirections

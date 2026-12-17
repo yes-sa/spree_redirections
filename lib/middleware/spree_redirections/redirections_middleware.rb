@@ -2,6 +2,7 @@
 
 class RedirectionsMiddleware
   class RedirectionMiddlewareError < StandardError; end
+
   def initialize(app)
     @app = app
   end

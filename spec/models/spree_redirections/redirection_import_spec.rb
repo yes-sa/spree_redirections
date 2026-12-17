@@ -4,7 +4,7 @@ require 'rails_helper'
 
 RSpec.describe 'Importing redirections from a CSV', type: :model do
   let(:store) { create(:store, default: true) }
-  let(:custom_domain) { create(:custom_domain, store: store, url: 'www.example.com') }
+  let(:custom_domain) { SpreeRedirections::Config.extra_hosts = ['www.example.com'] }
   let(:import) { create(:redirection_import) }
 
   # Runs the whole pipeline (mapping -> row creation -> processing) in-process against

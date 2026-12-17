@@ -15,29 +15,15 @@ module SpreeRedirections
       SpreeRedirections::Config = SpreeRedirections::Configuration.new
     end
 
-    initializer 'spree_redirections.assets' do |app|
-      app.config.assets.paths << root.join('app/javascript')
-      app.config.assets.paths << root.join('vendor/javascript')
-      app.config.assets.paths << root.join('vendor/stylesheets')
-      app.config.assets.precompile += %w[spree_redirections_manifest]
-    end
-
-    # Runs in `after_initialize`, not as a plain initializer: every engine prepends its
-    # own app/views during initialization (Rails' :add_view_paths), so whichever runs
-    # last ends up in front. As a regular initializer this depended on spree_redirections
-    # happening to initialize after spree_admin, which is not guaranteed and differs
-    # between host apps. after_initialize runs once, after every engine has had its say,
-    # so our directory is reliably first.
-    config.after_initialize do
-      ActiveSupport.on_load(:action_controller) do
-        prepend_view_path SpreeRedirections::Engine.root.join('app/view_overrides')
-      end
-    end
-
-    initializer 'spree_redirections.importmap', before: 'importmap' do |app|
-      app.config.importmap.paths << root.join('config/importmap.rb')
-      # https://github.com/rails/importmap-rails?tab=readme-ov-file#sweeping-the-cache-in-development-and-test
-      app.config.importmap.cache_sweepers << root.join('app/javascript')
+    # The permission catalog is the grant vocabulary shared by staff roles and secret
+    # API keys: `read_redirections` / `write_redirections`. The Admin API controller and
+    # the CSV import type (Spree::Imports::Redirections.required_scope) both gate on it.
+    initializer 'spree_redirections.permissions' do
+      Spree.permissions.register_scope(
+        :redirections,
+        group: :settings,
+        resources: -> { [SpreeRedirections::Redirection] }
+      )
     end
 
     # spree_core registers its own import types in its `config.after_initialize`;

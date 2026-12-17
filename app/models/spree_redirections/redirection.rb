@@ -1,17 +1,11 @@
 # frozen_string_literal: true
 
 module SpreeRedirections
-  class Redirection < ApplicationRecord
-    # Gives us #prefixed_id, which Spree's import/event serializers call on any
-    # polymorphic `item` (e.g. Spree::Api::V3::ImportRowSerializer#item_id) —
-    # without it, completing an imported row raises NoMethodError.
-    include Spree::PrefixedId
-
-    def prefixed_id
-      return nil if id.blank?
-
-      "redir_#{Spree::PrefixedId::SQIDS.encode([id])}"
-    end
+  class Redirection < Spree.base_class
+    # Stripe-style ids ("redir_xxxxxxxxxx") for the Admin/Store API and the import rows'
+    # polymorphic `item`. Same prefix and Sqids encoding the 5.x port computed by hand, so
+    # ids already handed out stay valid.
+    has_prefix_id :redir
 
     RELATIVE_URL_FORMAT = %r{\A/(?!/)[a-zA-Z0-9/\-_?&=]*\z}
 
@@ -34,13 +28,16 @@ module SpreeRedirections
     default_scope -> { where(deleted_at: nil).order(created_at: :desc) }
     scope :with_archival, -> { unscoped.where.not(deleted_at: nil).order(deleted_at: :desc) }
 
+    # Soft delete (archive). Validations are skipped on purpose: a legacy row whose
+    # store_url no longer matches a known host must still be archivable.
     def destroy(current_user:)
-      update(deleted_at: Time.current, deleted_by: current_user)
+      update_columns(deleted_at: Time.current, deleted_by: current_user, updated_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
     end
 
-    def self.ransackable_attributes(_auth_object = nil)
-      %w[id old_url new_url http_status external_redirection created_at created_by updated_at deleted_at deleted_by]
-    end
+    self.whitelisted_ransackable_attributes = %w[id store_url old_url new_url http_status external_redirection
+                                                 created_at created_by updated_at deleted_at deleted_by]
+    self.whitelisted_ransackable_associations = %w[]
+    self.whitelisted_ransackable_scopes = %w[]
 
     def self.model_name
       ActiveModel::Name.new(self, nil, 'Redirection')
@@ -55,7 +52,7 @@ module SpreeRedirections
     end
 
     def existing_store
-      return if Spree::CustomDomain.find_by(url: store_url).present?
+      return if SpreeRedirections::Hosts.known?(store_url)
 
       errors.add(:store_url, I18n.t('spree.errors.store_not_found'))
     end

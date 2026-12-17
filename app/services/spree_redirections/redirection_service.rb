@@ -1,13 +1,15 @@
 # frozen_string_literal: true
 
 module SpreeRedirections
+  # Rack-facing wrapper used by RedirectionsMiddleware: turns a matching redirection into a
+  # Rack response triple.
   class RedirectionService
     class RedirectionServiceError < StandardError; end
 
     def initialize(old_url, query_string, server_name)
       @old_url = old_url
       @query_string = query_string
-      @old_url_joined = [old_url, query_string].join('?').sub(%r{[/?\s]*$}, '').strip
+      @old_url_joined = SpreeRedirections::Lookup.normalize_key(old_url, query_string)
       @store_url = Rails.env.development? ? ENV.fetch('SERVER_NAME_IMITATION', nil) : server_name
     end
 
